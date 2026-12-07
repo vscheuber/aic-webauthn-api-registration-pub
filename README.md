@@ -152,3 +152,7 @@ Not verified (please test in your environment):
 - The Next-Gen HTTP client refuses a script-set `Authorization` header; the script uses the client's `token` option.
 - IDM answers `info/login` with 200 for an anonymous caller. That is why, in Login Info mode, the role check and not the status code authorizes the call.
 - `tokeninfo` needs no authentication: the token is the credential. In Login Info mode the journey also depends on IDM being available; if IDM is down callers are denied (safe, but provisioning stops).
+
+## License
+
+MIT, see [LICENSE](LICENSE).
