@@ -151,4 +151,4 @@ Not verified (please test in your environment):
 - AIC logs a WARN `The class 'org.forgerock.util.promise.PromiseImpl' is not supported for scripting` for every call the Authorize API Caller node makes to the issuing server (the documented `httpClient.send(...).get()` pattern). It is noise today, but the message says the class may change.
 - The Next-Gen HTTP client refuses a script-set `Authorization` header; the script uses the client's `token` option.
 - IDM answers `info/login` with 200 for an anonymous caller. That is why, in Login Info mode, the role check and not the status code authorizes the call.
-- `tokeninfo` is a legacy AM endpoint (the AM docs recommend `/oauth2/introspect`, which needs client authentication and therefore a stored secret). It needs no authentication, the token is the credential. In Login Info mode the journey also depends on IDM being available; if IDM is down callers are denied (safe, but provisioning stops).
+- `tokeninfo` needs no authentication: the token is the credential. In Login Info mode the journey also depends on IDM being available; if IDM is down callers are denied (safe, but provisioning stops).
