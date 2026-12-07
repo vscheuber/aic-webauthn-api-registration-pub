@@ -4,6 +4,8 @@
 
 Registers a WebAuthn security key (for example a YubiKey) for a user **through an API call**, without the user going through the sign-in UI. A provisioning system calls a journey with a service account token and a user name, an authenticator creates the credential, and the journey stores the key in the user's profile exactly as a browser registration would.
 
+> **Reference implementation.** This repository is provided as is under the MIT license (see [LICENSE](LICENSE)). It is not part of the PingOne Advanced Identity Cloud product and is not covered by Ping Identity product support. Try it in a non-production environment first and review `docs/SECURITY.md` before you use it for real users.
+
 The folder contains:
 
 | Path | What it is |
@@ -41,9 +43,25 @@ The same sequence in plain REST, for any language. The endpoint is `https://<ten
 3. Turn the registration data into standard WebAuthn creation options (the client's `lib/convert.mjs` shows how: the callback has structured fields such as `_pubKeyCredParams` and `_authenticatorSelection`, `challenge` is base64, `userId` is used as the user handle, an empty `_relyingPartyId` means the tenant host). Let an authenticator create the credential.
 4. Put `clientDataJSON::<attestationObject as comma separated signed bytes>::<credential id, base64url>` into the HiddenValueCallback's `input[0].value`. When the callback data says `supportsJsonResponse: true`, wrap it: `{"authenticatorAttachment": "cross-platform", "legacyData": "<that string>"}`. `POST` the whole object back. Success is `{"successUrl": ..., "realm": ...}`.
 
+## Requirements
+
+- **Platform:** PingOne Advanced Identity Cloud. The caller check is a Node Designer custom node that runs on the Next-Gen scripting engine, so the journey as shipped does not apply to a self-managed PingAM deployment without changes.
+- **Tenant access:** an administrator who can import custom nodes and journeys (Node Designer and the journey editor in the admin console, or the Frodo CLI). The journey export is for the `alpha` realm and uses the `managed/alpha_user` identity resource; if your realm's user object is a different one, adjust `identityResource` in the journey. The journey uses the standard WebAuthn Registration node.
+- **A caller identity:** an AIC service account whose id goes into **Allowed Caller IDs**. Create it as described in [Service accounts](https://docs.pingidentity.com/pingoneaic/tenants/service-accounts.html) (tenant administrators only, once per environment). Download the private key when it is shown, because it is not shown again. The client asks for the scope `fr:idm:*` by default (`AIC_SA_SCOPE` changes it); a token's scope must be the same as, or a subset of, the scopes assigned to the service account.
+- **Workstation for the client:** Node.js 18 or newer (the client has no packages to install). Python 3.10 or newer with python-fido2 is needed only for a physical security key, see `docs/TESTING.md`. The Frodo CLI is optional.
+- **For tests:** a dedicated test user in the target realm, and a FIDO2 security key only for the real-key test.
+- **Not included:** the sign-in side. A journey that authenticates a user with the registered key (the WebAuthn Authentication node, with the same relying party ID) is part of your own tenant configuration.
+
 ## Installation
 
-1. Import the **Authorize API Caller** node type first (`AuthorizeApiCaller/custom_nodes/AuthorizeApiCaller.json`), with the Node Designer in the admin console or with Frodo's custom node import. Then import the journey (for example `frodo journey import -f WebAuthnProvisioning.json`, adjust to your Frodo version), which refers to the node type.
+1. Import the **Authorize API Caller** node type first, then the journey, which refers to the node type. From the repository root, with the Frodo CLI (`<tenant>` is the tenant host name or a saved Frodo connection; `alpha` is the realm, and the default for Identity Cloud tenants; options as in the `--help` of Frodo 5.x, check `frodo node import --help` and `frodo journey import --help` for your version):
+
+   ```
+   frodo node import --all -f AuthorizeApiCaller/custom_nodes/AuthorizeApiCaller.json <tenant> alpha
+   frodo journey import -i WebAuthnProvisioning -f journey_exports/WebAuthnProvisioning.json <tenant> alpha
+   ```
+
+   Without Frodo, use the admin console: import `AuthorizeApiCaller.json` in the Node Designer and `WebAuthnProvisioning.json` on the Journeys page. Import the node type first: the journey refers to it.
 2. Open the node **Authorize API Caller** in the journey and fill in **Allowed Caller IDs** (step 3). Until you do, the node ends in its Error outcome and the journey refuses every call. Leave **Tenant Host Name** empty to validate the token at the host the request arrived on (this follows custom domain aliases of the tenant), or set it to pin the host; see `AuthorizeApiCaller/README.md`, "Notes".
 3. Decide who may call it, see `docs/SECURITY.md`. Find your caller's values with the helper: `cd client && AIC_ACCESS_TOKEN=<token> node tools/inspect-token.mjs --host <tenant-host>` (or with `AIC_SA_ID` and `AIC_SA_JWK`). It prints what the tenant reports about that token (never the token itself). Put the `sub` into **Allowed Caller IDs**. With the default Token Info validation the list is required.
 4. Review the node settings of **Register Security Key** (table below), in particular the relying party ID before you issue keys.
