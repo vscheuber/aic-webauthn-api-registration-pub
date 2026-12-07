@@ -1,0 +1,239 @@
+{
+  "meta": {
+    "exportTool": "platform-admin ui tree export",
+    "exportToolVersion": "1.0",
+    "treesSelectedForExport": [
+      "WebAuthnProvisioning"
+    ],
+    "innerTreesIncluded": []
+  },
+  "tree": {
+    "_id": "WebAuthnProvisioning",
+    "identityResource": "managed/alpha_user",
+    "entryNodeId": "8faf842a-691f-56c8-bde6-d1658d1b578f",
+    "innerTreeOnly": false,
+    "description": "Registers a WebAuthn security key for a user on behalf of an authorized API caller. No password, no session. The caller must send an access token (service account or administrator) in the Authorization header.",
+    "noSession": true,
+    "mustRun": false,
+    "enabled": true,
+    "transactionalOnly": false,
+    "uiConfig": {
+      "categories": "[\"MFA\"]"
+    },
+    "nodes": {
+      "8faf842a-691f-56c8-bde6-d1658d1b578f": {
+        "x": 190,
+        "y": 150,
+        "connections": {
+          "Authorized": "39bc611b-bbcf-55d3-aebb-2f58ce4882cf",
+          "Denied": "e301438c-0bd0-429c-ab0c-66126501069a",
+          "Error": "e301438c-0bd0-429c-ab0c-66126501069a"
+        },
+        "nodeType": "designer-3b9dbdc17a14485e879e92f232a7f908",
+        "displayName": "Authorize API Caller"
+      },
+      "39bc611b-bbcf-55d3-aebb-2f58ce4882cf": {
+        "x": 420,
+        "y": 150,
+        "connections": {
+          "outcome": "61150790-2e24-5d0f-ad20-87ca245df327"
+        },
+        "nodeType": "PageNode",
+        "displayName": "Username"
+      },
+      "61150790-2e24-5d0f-ad20-87ca245df327": {
+        "x": 640,
+        "y": 150,
+        "connections": {
+          "true": "c3939499-3fcd-5555-be48-86b470fac013",
+          "false": "e301438c-0bd0-429c-ab0c-66126501069a"
+        },
+        "nodeType": "IdentifyExistingUserNode",
+        "displayName": "Identify Existing User"
+      },
+      "c3939499-3fcd-5555-be48-86b470fac013": {
+        "x": 870,
+        "y": 150,
+        "connections": {
+          "success": "70e691a5-1e33-4ac3-a356-e7b6d60d92e0",
+          "failure": "e301438c-0bd0-429c-ab0c-66126501069a",
+          "error": "e301438c-0bd0-429c-ab0c-66126501069a",
+          "unsupported": "e301438c-0bd0-429c-ab0c-66126501069a"
+        },
+        "nodeType": "WebAuthnRegistrationNode",
+        "displayName": "Register Security Key"
+      }
+    },
+    "staticNodes": {
+      "startNode": {
+        "x": 50,
+        "y": 150
+      },
+      "70e691a5-1e33-4ac3-a356-e7b6d60d92e0": {
+        "x": 1120,
+        "y": 100
+      },
+      "e301438c-0bd0-429c-ab0c-66126501069a": {
+        "x": 1120,
+        "y": 260
+      }
+    }
+  },
+  "nodes": {
+    "8faf842a-691f-56c8-bde6-d1658d1b578f": {
+      "_id": "8faf842a-691f-56c8-bde6-d1658d1b578f",
+      "_type": {
+        "_id": "designer-3b9dbdc17a14485e879e92f232a7f908",
+        "name": "Authorize API Caller",
+        "collection": true,
+        "version": "1.0"
+      },
+      "_outcomes": [
+        {
+          "id": "Authorized",
+          "displayName": "Authorized"
+        },
+        {
+          "id": "Denied",
+          "displayName": "Denied"
+        },
+        {
+          "id": "Error",
+          "displayName": "Error"
+        }
+      ],
+      "validationMode": "TOKENINFO",
+      "allowedCallerIds": [],
+      "requiredRealm": "/",
+      "requiredScopes": [],
+      "acceptedRoles": [
+        "internal/role/openidm-svcacct",
+        "internal/role/openidm-admin"
+      ],
+      "acceptTenantAdmins": false,
+      "authorizationHeaderName": "authorization"
+    },
+    "39bc611b-bbcf-55d3-aebb-2f58ce4882cf": {
+      "_id": "39bc611b-bbcf-55d3-aebb-2f58ce4882cf",
+      "nodes": [
+        {
+          "_id": "9edb2788-df39-549c-8214-9b8554efae00",
+          "nodeType": "ValidatedUsernameNode",
+          "nodeVersion": "1.0",
+          "displayName": "Platform Username"
+        }
+      ],
+      "pageDescription": {},
+      "pageHeader": {
+        "en": "Select user"
+      },
+      "_type": {
+        "_id": "PageNode",
+        "name": "Page Node",
+        "collection": true,
+        "version": "1.0"
+      },
+      "_outcomes": [
+        {
+          "id": "outcome",
+          "displayName": "Outcome"
+        }
+      ]
+    },
+    "61150790-2e24-5d0f-ad20-87ca245df327": {
+      "_id": "61150790-2e24-5d0f-ad20-87ca245df327",
+      "identifier": "userName",
+      "identityAttribute": "userName",
+      "_type": {
+        "_id": "IdentifyExistingUserNode",
+        "name": "Identify Existing User",
+        "collection": true,
+        "version": "1.0"
+      },
+      "_outcomes": [
+        {
+          "id": "true",
+          "displayName": "True"
+        },
+        {
+          "id": "false",
+          "displayName": "False"
+        }
+      ]
+    },
+    "c3939499-3fcd-5555-be48-86b470fac013": {
+      "_id": "c3939499-3fcd-5555-be48-86b470fac013",
+      "_outcomes": [
+        {
+          "displayName": "Unsupported",
+          "id": "unsupported"
+        },
+        {
+          "displayName": "Success",
+          "id": "success"
+        },
+        {
+          "displayName": "Failure",
+          "id": "failure"
+        },
+        {
+          "displayName": "Client Error",
+          "id": "error"
+        }
+      ],
+      "_type": {
+        "_id": "WebAuthnRegistrationNode",
+        "collection": true,
+        "name": "WebAuthn Registration Node",
+        "version": "1.0"
+      },
+      "acceptedSigningAlgorithms": [
+        "ES256",
+        "RS256"
+      ],
+      "asScript": false,
+      "attestationPreference": "NONE",
+      "authenticatorAttachment": "CROSS_PLATFORM",
+      "enforceRevocationCheck": false,
+      "excludeCredentials": true,
+      "fidoCertificationLevel": "OFF",
+      "generateRecoveryCodes": false,
+      "maxSavedDevices": 0,
+      "origins": [],
+      "postponeDeviceProfileStorage": false,
+      "relyingPartyName": "Example Company",
+      "requiresResidentKey": false,
+      "storeAttestationDataInTransientState": false,
+      "timeout": 60,
+      "trustStoreAlias": "trustalias",
+      "userVerificationRequirement": "PREFERRED",
+      "validateFidoU2fAaguid": false
+    }
+  },
+  "innerNodes": {
+    "9edb2788-df39-549c-8214-9b8554efae00": {
+      "_id": "9edb2788-df39-549c-8214-9b8554efae00",
+      "usernameAttribute": "userName",
+      "validateInput": false,
+      "autocompleteValues": [],
+      "_type": {
+        "_id": "ValidatedUsernameNode",
+        "name": "Platform Username",
+        "collection": true,
+        "version": "1.0"
+      },
+      "_outcomes": [
+        {
+          "id": "outcome",
+          "displayName": "Outcome"
+        }
+      ]
+    }
+  },
+  "scripts": {},
+  "emailTemplates": {},
+  "socialIdentityProviders": {},
+  "themes": [],
+  "saml2Entities": {},
+  "circlesOfTrust": {}
+}

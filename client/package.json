@@ -1,0 +1,10 @@
+{
+  "name": "webauthn-provisioning-client",
+  "version": "1.0.0",
+  "description": "Reference client that registers a WebAuthn security key for a user through the WebAuthnProvisioning journey (REST only).",
+  "type": "module",
+  "bin": { "webauthn-provision": "./webauthn-provision.mjs" },
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test test/" },
+  "license": "MIT"
+}

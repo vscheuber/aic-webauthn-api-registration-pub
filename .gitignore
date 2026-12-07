@@ -1,0 +1,18 @@
+# Never commit credentials, keys or registration material
+*.pem
+*.key
+*.jwk
+*jwk*.json
+*-key.json
+.env
+.env.*
+state*.json
+options*.json
+response*.json
+
+# Tooling and editor state
+.claude/
+node_modules/
+.venv/
+.DS_Store
+*.log
