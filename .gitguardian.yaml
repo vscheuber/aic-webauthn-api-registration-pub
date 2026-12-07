@@ -1,0 +1,7 @@
+# GitGuardian (ggshield) configuration.
+version: 2
+
+secret:
+  ignored_paths:
+    # The journey export holds node ids (UUIDs), which a high-entropy detector reports as secrets.
+    - 'journey_exports/**/*'
